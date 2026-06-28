@@ -68,12 +68,11 @@ public sealed class AdminUserService : IAdminUserService
             {
                 Id = user.Id,
                 Email = user.Email ?? "",
-                FullName = user.FullName,
-                IsActive = user.IsActive,
-                EmailConfirmed = user.EmailConfirmed,
+                FirstName = user.FirstName ?? "",
+                LastName = user.LastName ?? "",
+                IsBlocked = !user.IsActive,
                 CreatedAt = user.CreatedAt,
-                LastLogin = user.LastLogin,
-                Roles = roles.ToList()
+                Role = roles.Contains("Admin") ? "Admin" : roles.Contains("Instructor") ? "Instructor" : "Student"
             });
         }
 
@@ -93,12 +92,11 @@ public sealed class AdminUserService : IAdminUserService
         {
             Id = user.Id,
             Email = user.Email ?? "",
-            FullName = user.FullName,
-            IsActive = user.IsActive,
-            EmailConfirmed = user.EmailConfirmed,
+            FirstName = user.FirstName ?? "",
+            LastName = user.LastName ?? "",
+            IsBlocked = !user.IsActive,
             CreatedAt = user.CreatedAt,
-            LastLogin = user.LastLogin,
-            Roles = roles.ToList()
+            Role = roles.Contains("Admin") ? "Admin" : roles.Contains("Instructor") ? "Instructor" : "Student"
         };
     }
 

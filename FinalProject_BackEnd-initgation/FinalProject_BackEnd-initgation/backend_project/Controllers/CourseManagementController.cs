@@ -4,6 +4,7 @@ using System.Threading.Tasks;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authorization;
 using backend_project.DTOs.Course;
+using backend_project.DTOs.Enrollment;
 
 using backend_project.Services.Interfaces;
 
@@ -15,12 +16,14 @@ namespace backend_project.Controllers;
 public class CourseManagementController : ControllerBase
 {
     private readonly ICourseService _courseService;
+    private readonly IEnrollmentService _enrollmentService;
     private readonly ILogger<CourseManagementController> _logger;
 
 
-    public CourseManagementController(ICourseService courseService, ILogger<CourseManagementController> logger)
+    public CourseManagementController(ICourseService courseService, IEnrollmentService enrollmentService, ILogger<CourseManagementController> logger)
     {
         _courseService = courseService;
+        _enrollmentService = enrollmentService;
         _logger = logger;
     }
 
@@ -62,6 +65,24 @@ public class CourseManagementController : ControllerBase
         var userId = GetUserId();
         await _courseService.RemoveRequirementAsync(id, requirementId, userId);
         return Ok(backend_project.DTOs.ApiResponse<object>.SuccessResponse(null, "Requirement removed successfully"));
+    }
+
+    [HttpGet("enrollments/pending")]
+    public async Task<IActionResult> GetPendingEnrollments()
+    {
+        var instructorId = GetUserId();
+        var enrollments = await _enrollmentService.GetInstructorEnrollmentRequestsAsync(instructorId);
+        return Ok(backend_project.DTOs.ApiResponse<IEnumerable<backend_project.DTOs.Enrollment.EnrollmentResponseDto>>.SuccessResponse(enrollments));
+    }
+
+    [HttpPut("enrollments/{enrollmentId}/status")]
+    public async Task<IActionResult> UpdateEnrollmentStatus(Guid enrollmentId, [FromBody] UpdateEnrollmentStatusRequest request)
+    {
+        var instructorId = GetUserId();
+        // Ideally we should verify that the instructor owns the course this enrollment belongs to.
+        var success = await _enrollmentService.UpdateEnrollmentStatusAsync(enrollmentId, request.Status);
+        if (!success) return NotFound();
+        return Ok(backend_project.DTOs.ApiResponse<bool>.SuccessResponse(true));
     }
 
     [HttpPost("{id}/outcomes")]

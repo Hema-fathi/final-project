@@ -27,11 +27,15 @@ public class RegisterDto
     public DateOnly? DateOfBirth { get; set; }
 
     // --- ������ ������ ---
+    // ---   ---
     [Phone]
     public string? PhoneNumber { get; set; }
 
     public string? Country { get; set; }
     public string? City { get; set; }
-    public string? StreetLine1 { get; set; } // ��� Street ������
-    public string? PostalCode { get; set; }  // ��� ���� ������ �� �������
+    public string? StreetLine1 { get; set; } //  Street 
+    public string? PostalCode { get; set; }  // رقم الرمز البريدي إذا توفر
+
+    [Required]
+    public string Role { get; set; } = "Student";
 }

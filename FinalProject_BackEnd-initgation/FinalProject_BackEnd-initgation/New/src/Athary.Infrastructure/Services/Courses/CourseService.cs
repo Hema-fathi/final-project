@@ -629,4 +629,33 @@ public sealed class CourseService : ICourseService
                 }).ToList()
         };
     }
+
+    public async Task<List<CourseSummaryDto>> GetPendingCoursesAsync(CancellationToken cancellationToken = default)
+    {
+        var courses = await _context.Courses
+            .Where(c => c.Status == CourseStatus.PendingReview && c.DeletedAt == null)
+            .Include(c => c.Category)
+            .OrderByDescending(c => c.CreatedAt)
+            .ToListAsync(cancellationToken);
+
+        return courses.Select(MapToSummaryDto).ToList();
+    }
+
+    private CourseSummaryDto MapToSummaryDto(Course course)
+    {
+        return new CourseSummaryDto
+        {
+            Id = course.Id,
+            Title = course.Title,
+            Slug = course.Slug,
+            Description = course.Description,
+            Price = course.Price,
+            Level = course.Level,
+            Language = course.Language,
+            Status = course.Status,
+            TotalDurationMinutes = course.TotalDurationMinutes,
+            CategoryName = course.Category?.Name ?? "Unknown",
+            CreatedAt = course.CreatedAt
+        };
+    }
 }

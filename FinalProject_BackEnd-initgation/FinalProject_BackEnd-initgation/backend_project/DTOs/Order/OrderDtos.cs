@@ -2,7 +2,7 @@ namespace backend_project.DTOs.Order;
 
 public class CreateOrderRequest
 {
-    public Guid? CouponId { get; set; }
+    public string? CouponCode { get; set; }
 }
 
 public class OrderResponseDto

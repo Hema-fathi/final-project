@@ -76,8 +76,9 @@ public class AuthenticationService : IAuthenticationService
                 throw new Exception(string.Join(", ",
                     result.Errors.Select(e => e.Description)));
 
-            // Assign default role
-            await _userManager.AddToRoleAsync(user, "Student");
+            // Assign role
+            var roleToAssign = dto.Role == "Instructor" ? "Instructor" : "Student";
+            await _userManager.AddToRoleAsync(user, roleToAssign);
 
             // Add phone
             if (!string.IsNullOrWhiteSpace(dto.PhoneNumber))

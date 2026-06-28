@@ -50,13 +50,13 @@ public class CartController : ControllerBase
         }
     }
 
-    [HttpDelete("items/{itemId}")]
-    public async Task<IActionResult> RemoveItem(Guid itemId)
+    [HttpDelete("items/{courseId}")]
+    public async Task<IActionResult> RemoveItem(Guid courseId)
     {
         try
         {
             var userId = GetUserId();
-            await _cartService.RemoveItemAsync(userId, itemId);
+            await _cartService.RemoveItemAsync(userId, courseId);
             return NoContent();
         }
         catch (Exception ex)

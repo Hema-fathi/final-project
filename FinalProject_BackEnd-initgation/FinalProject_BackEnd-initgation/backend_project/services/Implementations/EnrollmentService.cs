@@ -48,18 +48,12 @@ public class EnrollmentService : IEnrollmentService
             CourseId = createDto.CourseId,
             Source = createDto.Source,
             EnrolledAt = DateTime.UtcNow,
-            Status = EnrollmentStatus.InProgress,
+            Status = EnrollmentStatus.Pending,
             ProgressPercentage = 0,
             IsRefunded = false
         };
 
         _context.Enrollments.Add(enrollment);
-
-        // Increment course enrollment count
-        // Note: we need to use a tracked entity for course to update its enrollment count, or just update directly
-        await _context.Courses
-            .Where(c => c.Id == createDto.CourseId)
-            .ExecuteUpdateAsync(s => s.SetProperty(c => c.EnrollmentCount, c => c.EnrollmentCount + 1));
 
         await _context.SaveChangesAsync();
 
@@ -132,19 +126,38 @@ public class EnrollmentService : IEnrollmentService
         return enrollments.Select(e => MapToResponseDto(e, e.Course.Title));
     }
 
+    public async Task<IEnumerable<EnrollmentResponseDto>> GetInstructorEnrollmentRequestsAsync(Guid instructorId)
+    {
+        var enrollments = await _context.Enrollments
+            .AsNoTracking()
+            .Include(e => e.Course)
+            .Where(e => e.Course.CreatedBy == instructorId && e.Status == EnrollmentStatus.Pending)
+            .OrderByDescending(e => e.EnrolledAt)
+            .ToListAsync();
+
+        return enrollments.Select(e => MapToResponseDto(e, e.Course.Title));
+    }
+
     public async Task<bool> UpdateEnrollmentStatusAsync(Guid enrollmentId, EnrollmentStatus status)
     {
         var enrollment = await _context.Enrollments.FindAsync(enrollmentId);
         if (enrollment == null)
             return false;
 
+        var oldStatus = enrollment.Status;
         enrollment.Status = status;
         
         if (status == EnrollmentStatus.Completed && !enrollment.CompletedAt.HasValue)
         {
             enrollment.CompletedAt = DateTime.UtcNow;
         }
-        else if (status == EnrollmentStatus.Refunded)
+        else if (status == EnrollmentStatus.InProgress && oldStatus == EnrollmentStatus.Pending)
+        {
+            await _context.Courses
+                .Where(c => c.Id == enrollment.CourseId)
+                .ExecuteUpdateAsync(s => s.SetProperty(c => c.EnrollmentCount, c => c.EnrollmentCount + 1));
+        }
+        else if (status == EnrollmentStatus.Refunded || (status == EnrollmentStatus.Rejected && oldStatus == EnrollmentStatus.InProgress))
         {
             enrollment.IsRefunded = true;
             // Also decrement the course enrollment count

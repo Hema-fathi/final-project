@@ -109,6 +109,14 @@ public class AdminCourseController : ControllerBase
         }
     }
 
+    
+    [HttpGet("pending")]
+    public async Task<ActionResult<ApiResponse<List<CourseSummaryDto>>>> GetPendingCourses(CancellationToken cancellationToken)
+    {
+        var result = await _courseService.GetPendingCoursesAsync(cancellationToken);
+        return Ok(ApiResponse<List<CourseSummaryDto>>.SuccessResponse(result));
+    }
+
     private Guid GetUserId()
     {
         var userIdClaim = User.FindFirstValue(ClaimTypes.NameIdentifier)

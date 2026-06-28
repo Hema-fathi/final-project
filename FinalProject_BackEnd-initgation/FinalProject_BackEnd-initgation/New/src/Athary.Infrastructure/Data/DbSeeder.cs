@@ -80,9 +80,9 @@ public static class DbSeeder
         {
             var categories = new List<Category>
             {
-                new Category("الفنون والعمارة التراثية", "heritage-architecture", "icon-mosque"),
-                new Category("دراسات العمارة الإسلامية", "islamic-architecture", "icon-building"),
-                new Category("البلاغة والنثر العربي", "arabic-prose", "icon-book")
+                new Category { Name = "العمارة والتراث الإسلامي", Slug = "heritage-architecture" },
+                new Category { Name = "الفقه والحديث", Slug = "fiqh-and-hadith" },
+                new Category { Name = "الخط العربي", Slug = "arabic-calligraphy" }
             };
             context.Categories.AddRange(categories);
             await context.SaveChangesAsync();

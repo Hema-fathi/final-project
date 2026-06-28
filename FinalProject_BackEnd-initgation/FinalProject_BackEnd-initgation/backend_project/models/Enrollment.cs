@@ -60,10 +60,12 @@ public class Enrollment : BaseEntity
 
 public enum EnrollmentStatus
 {
+    Pending,
     InProgress,
     Completed,
     Expired,
-    Refunded
+    Refunded,
+    Rejected
 }
 
 public enum EnrollmentSource

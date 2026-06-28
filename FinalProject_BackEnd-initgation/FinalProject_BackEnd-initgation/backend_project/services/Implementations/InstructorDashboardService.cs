@@ -39,7 +39,7 @@ public class InstructorDashboardService : IInstructorDashboardService
         try
         {
             dto.TotalStudents = await _context.Enrollments
-                .Where(e => e.Course.CreatedBy == instructorId && e.Status != EnrollmentStatus.Refunded)
+                .Where(e => e.Course.CreatedBy == instructorId && (e.Status == EnrollmentStatus.InProgress || e.Status == EnrollmentStatus.Completed))
                 .Select(e => e.UserId)
                 .Distinct()
                 .CountAsync();

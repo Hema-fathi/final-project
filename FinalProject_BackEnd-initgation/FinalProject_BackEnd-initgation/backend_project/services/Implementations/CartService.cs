@@ -118,11 +118,11 @@ public class CartService : ICartService
         };
     }
 
-    public async Task RemoveItemAsync(Guid userId, Guid itemId)
+    public async Task RemoveItemAsync(Guid userId, Guid courseId)
     {
         var cartItem = await _context.CartItems
             .Include(ci => ci.Cart)
-            .FirstOrDefaultAsync(ci => ci.Id == itemId && ci.Cart.UserId == userId);
+            .FirstOrDefaultAsync(ci => ci.CourseId == courseId && ci.Cart.UserId == userId);
 
         if (cartItem == null)
             throw new KeyNotFoundException("Cart item not found.");

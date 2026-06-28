@@ -40,9 +40,9 @@ public class OrderService : IOrderService
         decimal discountAmount = 0;
         Coupon? coupon = null;
 
-        if (request.CouponId.HasValue)
+        if (!string.IsNullOrEmpty(request.CouponCode))
         {
-            coupon = await _context.Coupons.FindAsync(request.CouponId.Value);
+            coupon = await _context.Coupons.FirstOrDefaultAsync(c => c.Code == request.CouponCode);
             if (coupon == null || !coupon.IsActive)
                 throw new InvalidOperationException("Invalid or inactive coupon.");
 
@@ -62,7 +62,7 @@ public class OrderService : IOrderService
             OrderNumber = orderNumber,
             UserId = userId,
             SubtotalAmount = subtotal,
-            CouponId = request.CouponId,
+            CouponId = coupon?.Id,
             DiscountAmount = discountAmount,
             TaxAmount = 0,
             FinalAmount = subtotal - discountAmount,

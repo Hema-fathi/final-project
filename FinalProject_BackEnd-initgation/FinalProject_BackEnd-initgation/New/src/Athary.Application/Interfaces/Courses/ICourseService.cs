@@ -10,6 +10,8 @@ public interface ICourseService
 
     Task<CourseDetailsDto> GetCourseByIdAsync(Guid courseId, CancellationToken cancellationToken = default);
 
+    Task<List<CourseSummaryDto>> GetPendingCoursesAsync(CancellationToken cancellationToken = default);
+
     Task<CourseRequirementDto> AddRequirementAsync(Guid courseId, Guid instructorId, AddRequirementDto dto, CancellationToken cancellationToken = default);
 
     Task RemoveRequirementAsync(Guid courseId, Guid requirementId, Guid instructorId, CancellationToken cancellationToken = default);

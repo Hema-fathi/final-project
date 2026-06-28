@@ -11,5 +11,6 @@ public interface IEnrollmentService
     Task<EnrollmentDetailDto> GetEnrollmentDetailsAsync(Guid enrollmentId, Guid userId);
     Task<IEnumerable<EnrollmentResponseDto>> GetUserEnrollmentsAsync(Guid userId);
     Task<IEnumerable<EnrollmentResponseDto>> GetCourseEnrollmentsAsync(Guid courseId);
+    Task<IEnumerable<EnrollmentResponseDto>> GetInstructorEnrollmentRequestsAsync(Guid instructorId);
     Task<bool> UpdateEnrollmentStatusAsync(Guid enrollmentId, Models.EnrollmentStatus status);
 }

@@ -15,6 +15,10 @@ public static class DbSeeder
 
         // Seed Admin User
         await SeedAdminUserAsync(userManager);
+
+        // Seed Categories
+        var dbContext = serviceProvider.GetRequiredService<ApplicationDbContext>();
+        await SeedCategoriesAsync(dbContext);
     }
 
     private static async Task SeedRolesAsync(RoleManager<Role> roleManager)
@@ -58,6 +62,24 @@ public static class DbSeeder
             {
                 await userManager.AddToRoleAsync(adminUser, "Admin");
             }
+        }
+    }
+
+    private static async Task SeedCategoriesAsync(ApplicationDbContext context)
+    {
+        if (!context.Categories.Any())
+        {
+            var categories = new List<Category>
+            {
+                new Category { Name = "Web Development", Slug = "web-development", Description = "Learn web development", IsActive = true, CreatedAt = DateTime.UtcNow },
+                new Category { Name = "Data Science", Slug = "data-science", Description = "Learn data science", IsActive = true, CreatedAt = DateTime.UtcNow },
+                new Category { Name = "Design", Slug = "design", Description = "Learn design", IsActive = true, CreatedAt = DateTime.UtcNow },
+                new Category { Name = "Business", Slug = "business", Description = "Learn business", IsActive = true, CreatedAt = DateTime.UtcNow },
+                new Category { Name = "Marketing", Slug = "marketing", Description = "Learn marketing", IsActive = true, CreatedAt = DateTime.UtcNow }
+            };
+
+            await context.Categories.AddRangeAsync(categories);
+            await context.SaveChangesAsync();
         }
     }
 }

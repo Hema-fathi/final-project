@@ -7,10 +7,10 @@ public class CreateOrderValidator : AbstractValidator<CreateOrderRequest>
 {
     public CreateOrderValidator()
     {
-        When(x => x.CouponId.HasValue, () =>
+        When(x => !string.IsNullOrEmpty(x.CouponCode), () =>
         {
-            RuleFor(x => x.CouponId!.Value)
-                .NotEmpty().WithMessage("CouponId must not be empty.");
+            RuleFor(x => x.CouponCode)
+                .NotEmpty().WithMessage("CouponCode must not be empty.");
         });
     }
 }
