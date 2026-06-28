@@ -2,7 +2,7 @@ export interface CartItemDto {
   courseId: string;
   courseTitle: string;
   courseImageUrl?: string;
-  price: number;
+  currentPrice: number;
   instructorName: string;
 }
 

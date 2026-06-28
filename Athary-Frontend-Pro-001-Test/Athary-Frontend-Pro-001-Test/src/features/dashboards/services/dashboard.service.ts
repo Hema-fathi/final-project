@@ -42,12 +42,12 @@ export const dashboardService = {
 
   getInstructorRevenue: () =>
     api
-      .get<ApiResponse<InstructorRevenueDto>>('/dashboards/instructor/revenue')
+      .get<ApiResponse<InstructorRevenueDto>>('/instructor/dashboard/revenue')
       .then((r) => r.data),
 
   getInstructorStudents: () =>
     api
-      .get<ApiResponse<PagedList<InstructorStudentDto>>>('/dashboards/instructor/students')
+      .get<ApiResponse<PagedList<InstructorStudentDto>>>('/instructor/dashboard/students')
       .then((r) => r.data),
 
   getStudentCertificates: () =>

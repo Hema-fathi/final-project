@@ -10,13 +10,9 @@ export function usePayment() {
     queryFn: () => paymentService.getPaymentMethods(),
   });
 
-  const createIntentMutation = useMutation({
-    mutationFn: (data: { orderId: string; paymentMethodId: string }) =>
-      paymentService.createPaymentIntent(data),
-  });
-
-  const confirmPaymentMutation = useMutation({
-    mutationFn: (paymentId: string) => paymentService.confirmPayment(paymentId),
+  const processPaymentMutation = useMutation({
+    mutationFn: ({ orderId, data }: { orderId: string; data: { paymentMethodId: string } }) =>
+      paymentService.processPayment(orderId, data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: queryKeys.payments.all });
       queryClient.invalidateQueries({ queryKey: queryKeys.orders.all });
@@ -26,10 +22,8 @@ export function usePayment() {
   return {
     methods: methodsQuery.data?.data,
     isMethodsLoading: methodsQuery.isLoading,
-    createIntent: createIntentMutation.mutate,
-    createIntentAsync: createIntentMutation.mutateAsync,
-    isCreateIntentPending: createIntentMutation.isPending,
-    confirmPayment: confirmPaymentMutation.mutate,
-    isConfirmPending: confirmPaymentMutation.isPending,
+    processPayment: processPaymentMutation.mutate,
+    processPaymentAsync: processPaymentMutation.mutateAsync,
+    isProcessPaymentPending: processPaymentMutation.isPending,
   };
 }

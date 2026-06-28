@@ -31,6 +31,7 @@ import { dashboardService } from '../dashboards/services/dashboard.service';
 import { DashboardSkeleton } from '../../components/shared/Skeleton';
 import { ErrorFallback } from '../../components/shared/ErrorFallback';
 import CourseBuilder from './CourseBuilder';
+import EnrollmentRequestsList from './EnrollmentRequestsList';
 import { AreaChart, Area, BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
 import type { CourseResponseDto } from '../../types/api/course';
 import type { InstructorRevenueDto } from '../../types/api/dashboard';
@@ -63,7 +64,7 @@ function Badge({ className, children, variant = 'default', ...props }: BadgeProp
 export default function InstructorDashboard() {
   const { handleLogout, userName, displayToast } = useAppContext();
 
-  const [activeTab, setActiveTab] = useState<'overview' | 'my-courses' | 'course-builder' | 'revisions' | 'earnings'>('overview');
+  const [activeTab, setActiveTab] = useState<'overview' | 'my-courses' | 'course-builder' | 'revisions' | 'earnings' | 'enrollment-requests'>('overview');
   const [isSidebarOpen, setIsSidebarOpen] = useState(true);
   const [editingCourseId, setEditingCourseId] = useState<string | null>(null);
   const [searchTerm, setSearchTerm] = useState('');
@@ -206,6 +207,10 @@ export default function InstructorDashboard() {
                   <button onClick={() => setActiveTab('my-courses')} className={`w-full flex items-center gap-3 px-3 py-3 rounded-xl transition text-right text-xs font-bold border-0 cursor-pointer ${activeTab === 'my-courses' ? 'bg-orange-800 text-amber-200' : 'bg-transparent text-stone-300 hover:bg-orange-900/40 hover:text-white'}`}>
                     <BookOpen className="w-4 h-4 text-orange-500" />
                     <span>سجل ومراجعة دوراتي</span>
+                  </button>
+                  <button onClick={() => setActiveTab('enrollment-requests')} className={`w-full flex items-center gap-3 px-3 py-3 rounded-xl transition text-right text-xs font-bold border-0 cursor-pointer ${activeTab === 'enrollment-requests' ? 'bg-orange-800 text-amber-200' : 'bg-transparent text-stone-300 hover:bg-orange-900/40 hover:text-white'}`}>
+                    <Users className="w-4 h-4 text-orange-500" />
+                    <span>طلبات الانضمام</span>
                   </button>
                   <button onClick={() => setActiveTab('revisions')} className={`w-full flex items-center gap-3 px-3 py-3 rounded-xl transition text-right text-xs font-bold border-0 cursor-pointer ${activeTab === 'revisions' ? 'bg-orange-800 text-amber-200' : 'bg-transparent text-stone-300 hover:bg-orange-900/40 hover:text-white'}`}>
                     <FileSignature className="w-4 h-4 text-orange-500" />
@@ -483,7 +488,7 @@ export default function InstructorDashboard() {
                                           if(confirm('هل أنت متأكد من رغبتك في نشر هذا المنهج؟ لن تتمكن من التراجع.')) {
                                             publishCourse(c.id, {
                                               onSuccess: () => displayToast('تم نشر المنهج بنجاح!'),
-                                              onError: () => displayToast('حدث خطأ أثناء النشر.')
+                                              onError: (err: any) => displayToast(err?.response?.data?.message || err?.response?.data?.error || 'حدث خطأ أثناء النشر. يجب استكمال جميع بيانات المنهج (الوصف والتصنيف) أولاً.')
                                             });
                                           }
                                         }} className="p-1 text-stone-400 hover:text-emerald-700 hover:bg-emerald-50 rounded transition border-0 bg-transparent cursor-pointer" title="نشر">
@@ -590,7 +595,7 @@ export default function InstructorDashboard() {
                                 if(confirm('هل أنت متأكد من رغبتك في نشر هذا المنهج؟ لن تتمكن من التراجع.')) {
                                   publishCourse(c.id, {
                                     onSuccess: () => displayToast('تم نشر المنهج بنجاح!'),
-                                    onError: () => displayToast('حدث خطأ أثناء النشر.')
+                                    onError: (err: any) => displayToast(err?.response?.data?.message || err?.response?.data?.error || 'حدث خطأ أثناء النشر. يجب استكمال جميع بيانات المنهج (الوصف والتصنيف) أولاً.')
                                   });
                                 }
                               }} className="bg-emerald-700 hover:bg-emerald-800 text-amber-50 rounded-xl text-center font-bold py-2 transition border-0 cursor-pointer text-xs">نشر المنهج</button>
@@ -607,6 +612,7 @@ export default function InstructorDashboard() {
 
           {activeTab === 'course-builder' && (
             <CourseBuilder
+              categories={categories || []}
               onBack={() => setActiveTab('overview')}
               onTriggerToast={displayToast}
               initialCourse={editingCourseId ? coursesList.find((c) => c.id === editingCourseId) as any : null}
@@ -655,6 +661,12 @@ export default function InstructorDashboard() {
                 }
               }}
             />
+          )}
+
+          {activeTab === 'enrollment-requests' && (
+            <motion.div initial={{ opacity: 0, y: 15 }} animate={{ opacity: 1, y: 0 }} className="space-y-6">
+              <EnrollmentRequestsList />
+            </motion.div>
           )}
 
           {activeTab === 'revisions' && (

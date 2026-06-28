@@ -14,17 +14,12 @@ export interface CreatePaymentIntentRequest {
 export const paymentService = {
   getPaymentMethods: () =>
     api
-      .get<ApiResponse<PaymentMethodResponse[]>>('/payments/methods')
+      .get<ApiResponse<PaymentMethodResponse[]>>('/payment-methods')
       .then((r) => r.data),
 
-  createPaymentIntent: (data: CreatePaymentIntentRequest) =>
+  processPayment: (orderId: string, data: { paymentMethodId: string }) =>
     api
-      .post<ApiResponse<PaymentIntentResponse>>('/payments/create-intent', data)
-      .then((r) => r.data),
-
-  confirmPayment: (paymentId: string) =>
-    api
-      .post<ApiResponse>(`/payments/${paymentId}/confirm`)
+      .post<ApiResponse<PaymentResponseDto>>(`/orders/${orderId}/payments`, data)
       .then((r) => r.data),
 
   getOrderPayments: (orderId: string) =>

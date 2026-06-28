@@ -46,4 +46,14 @@ export const enrollmentService = {
 
   markExpired: () =>
     api.post<ApiResponse>('/enrollments/mark-expired').then((r) => r.data),
+
+  getPendingRequests: () =>
+    api
+      .get<ApiResponse<EnrollmentResponseDto[]>>('/management/courses/enrollments/pending')
+      .then((r) => r.data),
+
+  updateStatus: (id: string, status: string) =>
+    api
+      .put<ApiResponse<boolean>>(`/management/courses/enrollments/${id}/status`, { status })
+      .then((r) => r.data),
 };

@@ -36,6 +36,9 @@ export default function Navbar() {
     if (isPrivilegedUser) {
       return link.path !== '/catalog' && link.path !== '/dashboard';
     }
+    if (isLoggedIn && link.label === 'بوابة الطالب') {
+      return false;
+    }
     return true;
   });
 
@@ -79,7 +82,7 @@ export default function Navbar() {
             <div className="hidden md:flex mr-10 space-x-reverse space-x-8">
               {navLinks.map((link) => (
                 <button
-                  key={link.path}
+                  key={link.label}
                   onClick={() => { navigate(link.path); setMobileMenuOpen(false); }}
                   className={`relative text-base font-medium px-1 py-2 transition-all duration-200 focus:outline-none ${
                     isActive(link.path)
@@ -287,7 +290,7 @@ export default function Navbar() {
         <div className="md:hidden bg-amber-50 border-b border-amber-100 shadow-inner py-4 px-6 space-y-3" id="mobile-dropdown-menu">
           {navLinks.map((link) => (
             <button
-              key={link.path}
+              key={link.label}
               onClick={() => { navigate(link.path); setMobileMenuOpen(false); }}
               className={`block w-full text-right px-4 py-3 rounded-xl font-medium text-sm transition-all ${
                 isActive(link.path)

@@ -161,7 +161,7 @@ export default function AdminDashboard() {
       price: c.price,
       duration: `${c.totalDurationMinutes} دقيقة`,
       thumbnail: c.thumbnailUrl || 'https://images.unsplash.com/photo-1590073844006-33379778ae09?w=600',
-      status: c.status as any,
+      status: (c.status === 'PendingReview' || c.status === 1) ? 'Pending' : c.status as any,
       submitDate: new Date(c.createdAt).toLocaleDateString('ar-SA'),
       lessonsCount: c.enrollmentCount 
     }));

@@ -24,6 +24,5 @@ export interface OrderDetailDto extends OrderResponseDto {
 }
 
 export interface CheckoutRequest {
-  paymentMethodId: string;
   couponCode?: string;
 }

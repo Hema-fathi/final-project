@@ -42,6 +42,7 @@ const registerSchema = z.object({
   city: z.string().optional(),
   streetLine1: z.string().optional(),
   postalCode: z.string().optional(),
+  role: z.enum(['Student', 'Instructor']).default('Student'),
 }).refine((data) => data.password === data.confirmPassword, {
   message: 'كلمتا المرور غير متطابقتين',
   path: ['confirmPassword'],
@@ -537,6 +538,21 @@ export default function AuthPage() {
                 <form onSubmit={registerForm.handleSubmit(onRegisterSubmit)} className="space-y-4">
                   {registerStep === 1 && (
                     <div className="space-y-3.5 text-right">
+                      <div className="space-y-1 text-right">
+                        <label className="text-xs font-bold text-stone-700">نوع الحساب <span className="text-red-500">*</span></label>
+                        <div className="flex gap-4 items-center justify-end">
+                          <label className="flex items-center gap-2 cursor-pointer">
+                            <span className="text-xs text-stone-700">طالب</span>
+                            <input type="radio" value="Student" {...registerForm.register('role')} className="accent-orange-600" />
+                          </label>
+                          <label className="flex items-center gap-2 cursor-pointer">
+                            <span className="text-xs text-stone-700">معلم</span>
+                            <input type="radio" value="Instructor" {...registerForm.register('role')} className="accent-orange-600" />
+                          </label>
+                        </div>
+                        {registerForm.formState.errors.role && <p className="text-[10px] text-red-600 mt-1 font-bold">{registerForm.formState.errors.role.message}</p>}
+                      </div>
+
                       <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
                         <div className="space-y-1 text-right">
                           <label className="text-xs font-bold text-stone-700">الاسم الأول <span className="text-red-500">*</span></label>

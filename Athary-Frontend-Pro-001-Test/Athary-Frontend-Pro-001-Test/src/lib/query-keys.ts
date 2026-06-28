@@ -10,6 +10,8 @@ export const queryKeys = {
     all: ['courses'] as const,
     list: (filters?: PublicCourseFilterDto) =>
       ['courses', 'list', filters] as const,
+    adminList: (filters?: PublicCourseFilterDto) => 
+      ['courses', 'adminList', filters] as const,
     detail: (id: string) => ['courses', 'detail', id] as const,
     related: (id: string) => ['courses', 'related', id] as const,
     sections: (id: string) => ['courses', 'sections', id] as const,

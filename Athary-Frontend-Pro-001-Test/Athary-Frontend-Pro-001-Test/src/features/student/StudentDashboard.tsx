@@ -74,7 +74,7 @@ export default function StudentDashboard() {
 
   const recentEnrollments = studentOverview?.recentEnrollments ?? [];
   const activeEnrollments = (enrollments ?? []).filter(
-    (e) => e.status === 'InProgress' || e.status === 'Completed'
+    (e) => e.status === 'InProgress' || e.status === 'Completed' || e.status === 'Pending'
   );
   const certificatesList = certificates ?? [];
   const liveSessions = upcomingStudent ?? [];
@@ -437,9 +437,12 @@ export default function StudentDashboard() {
                                     )}
                                     <button
                                       onClick={() => setActivePlaybackEnrollment(enrollment)}
-                                      className="bg-orange-50 text-orange-700 hover:bg-orange-100 text-[11px] font-bold px-3 transition-colors py-2 rounded-lg"
+                                      className={`text-[11px] font-bold px-3 transition-colors py-2 rounded-lg ${
+                                        enrollment.status === 'Pending' ? 'bg-stone-100 text-stone-400 cursor-not-allowed' : 'bg-orange-50 text-orange-700 hover:bg-orange-100'
+                                      }`}
+                                      disabled={enrollment.status === 'Pending'}
                                     >
-                                      {enrollment.status === 'Completed' ? 'مراجعة المادة' : 'الدخول للغرفة'}
+                                      {enrollment.status === 'Completed' ? 'مراجعة المادة' : enrollment.status === 'Pending' ? 'مغلق' : 'الدخول للغرفة'}
                                     </button>
                                   </div>
                                 </div>
@@ -541,9 +544,11 @@ export default function StudentDashboard() {
                                 <img src={enrollment.courseImageUrl} alt={enrollment.courseTitle} className="w-full h-full object-cover" referrerPolicy="no-referrer" />
                               )}
                               <div className="absolute inset-0 bg-stone-900/40" />
-                              <span className="absolute top-2 right-2 bg-orange-700 text-amber-50 text-[10px] font-bold px-2 py-0.5 rounded-full">
-                                {enrollment.status === 'Completed' ? 'مكتمل' : 'قيد الدراسة'}
-                              </span>
+                                <span className={`absolute top-2 right-2 text-amber-50 text-[10px] font-bold px-2 py-0.5 rounded-full ${
+                                  enrollment.status === 'Pending' ? 'bg-stone-500' : 'bg-orange-700'
+                                }`}>
+                                  {enrollment.status === 'Completed' ? 'مكتمل' : enrollment.status === 'Pending' ? 'بانتظار الموافقة' : 'قيد الدراسة'}
+                                </span>
                             </div>
                             <div className="p-4 space-y-3 flex-1 flex flex-col justify-between text-right">
                               <div className="space-y-1">
@@ -557,12 +562,15 @@ export default function StudentDashboard() {
                                 <div className="w-full bg-stone-200 h-1 rounded-full overflow-hidden">
                                   <div className="bg-orange-700 h-full" style={{ width: `${enrollment.progressPercentage}%` }} />
                                 </div>
-                                <button
-                                  onClick={() => setActivePlaybackEnrollment(enrollment)}
-                                  className="w-full text-center bg-orange-700 hover:bg-orange-800 text-amber-50 text-xs font-bold py-2.5 rounded-xl block mt-2"
-                                >
-                                  استئناف الفصل التفاعلي
-                                </button>
+                                  <button
+                                    onClick={() => setActivePlaybackEnrollment(enrollment)}
+                                    className={`w-full text-center text-amber-50 text-xs font-bold py-2.5 rounded-xl block mt-2 ${
+                                      enrollment.status === 'Pending' ? 'bg-stone-400 cursor-not-allowed' : 'bg-orange-700 hover:bg-orange-800'
+                                    }`}
+                                    disabled={enrollment.status === 'Pending'}
+                                  >
+                                    {enrollment.status === 'Pending' ? 'مغلق بانتظار الموافقة' : 'استئناف الفصل التفاعلي'}
+                                  </button>
                               </div>
                             </div>
                           </motion.div>

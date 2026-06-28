@@ -11,7 +11,7 @@ export function useOrders() {
   });
 
   const checkoutMutation = useMutation({
-    mutationFn: (data: { paymentMethodId: string; couponCode?: string }) =>
+    mutationFn: (data: { couponCode?: string }) =>
       orderService.checkout(data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: queryKeys.orders.all });

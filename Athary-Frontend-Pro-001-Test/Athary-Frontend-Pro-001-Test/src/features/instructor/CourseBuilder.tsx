@@ -39,6 +39,7 @@ interface CourseBuilderProps {
   onSave: (courseData: Partial<Course> & { sections: Section[] }) => void;
   initialCourse?: Course | null;
   onTriggerToast: (msg: string) => void;
+  categories?: { id: string; name: string }[];
 }
 
 interface FormValues {
@@ -69,7 +70,8 @@ export default function CourseBuilder({
   onBack, 
   onSave, 
   initialCourse, 
-  onTriggerToast 
+  onTriggerToast,
+  categories = []
 }: CourseBuilderProps) {
   const [step, setStep] = useState<1 | 2 | 3>(1);
   
@@ -158,7 +160,7 @@ export default function CourseBuilder({
           return {
             title: parsed.formValues.title || '',
             subtitle: parsed.formValues.subtitle || '',
-            category: parsed.formValues.category || 'الفنون والعمارة التراثية',
+            category: parsed.formValues.category || categories?.[0]?.name || '',
             language: parsed.formValues.language || 'العربية',
             thumbnail: parsed.formValues.thumbnail || 'https://images.unsplash.com/photo-1564507592333-c60657eea523?w=600',
             price: Number(parsed.formValues.price) || 150,
@@ -188,7 +190,7 @@ export default function CourseBuilder({
       subtitle: initialCourse 
         ? `${initialCourse.category} التراثية الرصينة وتفصيل فنياتها`
         : 'رصيد غني من الشروحات والمجالس التفاعلية التي تتناول تفاصيل هذا الفن الأثري وخطوطه وموازينه البديعة.',
-      category: initialCourse?.category || 'الفنون والعمارة التراثية',
+      category: initialCourse?.category || categories?.[0]?.name || '',
       language: 'العربية',
       thumbnail: initialCourse?.thumbnail || 'https://images.unsplash.com/photo-1564507592333-c60657eea523?w=600',
       price: initialCourse?.price || 150,
@@ -372,8 +374,11 @@ export default function CourseBuilder({
     const submissionData = {
       id: initialCourse?.id || `inst_${Date.now()}`,
       title: data.title,
+      subtitle: data.subtitle,
+      description: data.subtitle,
+      language: data.language,
       category: data.category,
-      categorySlug: data.category === 'البلاغة واللغة العربية' ? 'arabic' : data.category === 'علم الآثار والتحقيق' ? 'archaeology' : 'heritage',
+      categorySlug: categories?.find(c => c.name === data.category)?.slug || 'heritage',
       instructorName: initialCourse?.instructorName || 'أحمد التميمي',
       instructorAvatar: initialCourse?.instructorAvatar || 'https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=100',
       rating: initialCourse?.rating || 4.9,
@@ -568,10 +573,11 @@ export default function CourseBuilder({
                   {...register('category')}
                   className="w-full text-xs font-semibold py-2.5 px-3 border border-amber-100 rounded-lg bg-stone-50/30 focus:outline-none text-right"
                 >
-                  <option value="البلاغة واللغة العربية">البلاغة واللغة العربية</option>
-                  <option value="الفنون والعمارة التراثية">الفنون والعمارة التراثية</option>
-                  <option value="علم الآثار والتحقيق">علم الآثار والتحقيق</option>
-                  <option value="التاريخ الإسلامي">التاريخ الإسلامي</option>
+                  {categories && categories.length > 0 ? categories.map((cat) => (
+                    <option key={cat.id} value={cat.name}>{cat.name}</option>
+                  )) : (
+                    <option value="">جار تحميل التصنيفات...</option>
+                  )}
                 </select>
               </div>
 

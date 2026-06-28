@@ -3,14 +3,13 @@ import type { ApiResponse } from '@/types/api/envelope';
 import type { OrderResponseDto, OrderDetailDto } from '@/types/api/order';
 
 export interface CheckoutRequest {
-  paymentMethodId: string;
   couponCode?: string;
 }
 
 export const orderService = {
   checkout: (data: CheckoutRequest) =>
     api
-      .post<ApiResponse<OrderDetailDto>>('/orders/checkout', data)
+      .post<ApiResponse<OrderDetailDto>>('/orders', data)
       .then((r) => r.data),
 
   getOrders: () =>

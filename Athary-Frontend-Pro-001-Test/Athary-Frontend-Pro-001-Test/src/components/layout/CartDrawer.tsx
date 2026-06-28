@@ -55,9 +55,9 @@ export default function CartDrawer({ isOpen, onClose }: CartDrawerProps) {
                   <img src={item.courseImageUrl || 'https://images.unsplash.com/photo-1564507592333-c60657eea523?w=100'} alt={item.courseTitle}
                     className="w-16 h-12 rounded-lg object-cover" referrerPolicy="no-referrer" />
                   <div className="flex-1 min-w-0">
-                    <p className="font-bold text-xs line-clamp-1">{item.courseTitle}</p>
-                    <p className="text-[10px] text-stone-500">{item.instructorName}</p>
-                    <p className="text-xs font-bold text-orange-700 mt-1">{item.price === 0 ? 'مجاناً' : `${item.price} ر.س`}</p>
+                    <h4 className="font-bold text-sm text-stone-800 line-clamp-1 leading-snug">{item.courseTitle}</h4>
+                    <p className="text-[10px] text-stone-500 mt-1">{item.instructorName}</p>
+                    <p className="text-xs font-bold text-orange-700 mt-1">{item.currentPrice === 0 ? 'مجاناً' : `${item.currentPrice} ر.س`}</p>
                   </div>
                   <button onClick={() => handleRemove(item.courseId, item.courseTitle)} disabled={isRemovePending}
                     className="text-stone-400 hover:text-red-500 transition self-start p-1">

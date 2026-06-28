@@ -13,7 +13,7 @@ export default function CartCheckout() {
   const navigate = useNavigate();
   const { cart, isLoading, error, removeItem, isRemovePending, applyCoupon, isCouponPending, couponError } = useCart();
   const { checkout, isCheckoutPending } = useOrders();
-  const { createIntentAsync } = usePayment();
+  const { processPaymentAsync, isProcessPaymentPending } = usePayment();
   const [coupon, setCoupon] = useState('');
   const [courseToRemove, setCourseToRemove] = useState<string | null>(null);
 
@@ -51,17 +51,22 @@ export default function CartCheckout() {
     try {
       const orderResult = await new Promise<{ data: { id: string } }>((resolve, reject) => {
         checkout(
-          { paymentMethodId: 'tap', couponCode: appliedCoupon || undefined },
+          { couponCode: appliedCoupon || undefined },
           { onSuccess: resolve, onError: reject }
         );
       });
 
-      const paymentResult = await new Promise<{ data: PaymentIntentResponse }>((resolve, reject) => {
-        createIntentAsync(
-          { orderId: orderResult.data.id, paymentMethodId: 'tap' },
+      const defaultPaymentMethodId = '57F76C9B-B0D2-44F7-B017-EC6399B39456';
+
+      const paymentResult = await new Promise<{ data: PaymentResponseDto }>((resolve, reject) => {
+        processPaymentAsync(
+          { orderId: orderResult.data.id, data: { paymentMethodId: defaultPaymentMethodId } },
           { onSuccess: resolve, onError: reject }
         );
       });
+
+      toast.success('تم إتمام عملية الدفع بنجاح');
+      window.location.href = '/dashboard';
 
       if (paymentResult.data.clientSecret) {
         window.location.href = `https://tap.company/pay/${paymentResult.data.clientSecret}`;
@@ -112,7 +117,7 @@ export default function CartCheckout() {
                   <div className="flex-1 min-w-0">
                     <h4 className="font-bold text-sm line-clamp-1">{item.courseTitle}</h4>
                     <p className="text-xs text-stone-500 mt-1">{item.instructorName}</p>
-                    <p className="text-sm font-bold text-orange-700 mt-2">{item.price === 0 ? 'مجاناً' : `${item.price} ر.س`}</p>
+                    <p className="text-sm font-bold text-orange-700 mt-2">{item.currentPrice === 0 ? 'مجاناً' : `${item.currentPrice} ر.س`}</p>
                   </div>
                   <button onClick={() => handleRemove(item.courseId)} disabled={isRemovePending}
                     className="text-stone-400 hover:text-red-600 transition p-1 self-start">
@@ -155,10 +160,10 @@ export default function CartCheckout() {
                   </div>
                 </div>
 
-                <button onClick={handleCheckout} disabled={isCheckoutPending || items.length === 0}
+                <button onClick={handleCheckout} disabled={isCheckoutPending || isProcessPaymentPending || items.length === 0}
                   className="w-full bg-orange-700 hover:bg-orange-800 text-amber-50 font-bold py-3.5 rounded-xl transition shadow-md mt-4 flex items-center justify-center gap-2 disabled:opacity-50">
                   <CreditCard className="w-5 h-5" />
-                  {isCheckoutPending ? 'جارٍ المعالجة...' : 'إتمام الشراء'}
+                  {isCheckoutPending || isProcessPaymentPending ? 'جارٍ المعالجة...' : 'إتمام الشراء'}
                 </button>
 
                 <div className="flex items-center justify-center gap-2 mt-3 text-[10px] text-stone-400">

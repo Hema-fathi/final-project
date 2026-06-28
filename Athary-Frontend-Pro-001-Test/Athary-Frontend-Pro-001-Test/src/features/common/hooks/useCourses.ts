@@ -16,8 +16,8 @@ export function useCourses(
   });
 
   const adminCoursesQuery = useQuery({
-    queryKey: queryKeys.courses.list(),
-    queryFn: () => courseService.getAdminCourses(),
+    queryKey: queryKeys.courses.adminList(filters),
+    queryFn: () => courseService.getAdminCourses(filters),
     enabled: !!options.fetchAdmin,
   });
 
